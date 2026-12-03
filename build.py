@@ -95,45 +95,19 @@ def b_cta(b=None):
   </div>
 </div></section>'''
 
-AGES = ["Under 1", "1 year", "2 years", "3 years", "4 years", "5 years", "School age"]
-def booker(loc, eager=False):
-    """Our own booking front end. Times come live from the GHL calendar; bookings go to GHL via /api/book."""
-    ages = "".join(f"<option>{a}</option>" for a in AGES)
-    u = f"bk-{loc}"
-    return f'''<div class="bk" data-booker data-cal-id="{CAL_ID}" data-loc="{loc}"{' data-eager' if eager else ''}>
-  <aside class="bk-side">
-    <p class="bk-org">Giggles Early Learning Centre</p>
-    <p class="bk-title">Free centre visit</p>
-    <ul class="bk-meta"><li>{icon("clock")}30 minutes</li><li>{icon("map-pin")}9 Karlowan Place, Forster</li><li>{icon("smiley")}Bring your little one</li></ul>
-    <p class="bk-desc">Meet the educators, see the rooms and the yard, and ask about available days.</p>
-  </aside>
-  <div class="bk-main">
-    <div class="bk-step" data-step="1">
-      <p class="bk-label" id="{u}-d">1. Pick a day</p>
-      <div class="bk-days" role="group" aria-labelledby="{u}-d"><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span></div>
-      <p class="bk-label" id="{u}-t">2. Pick a time</p>
-      <div class="bk-times" role="group" aria-labelledby="{u}-t" aria-live="polite"><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span></div>
-    </div>
-    <form class="bk-step" data-step="2" hidden novalidate>
-      <div class="bk-picked"><span class="bk-pick-ic">{icon("calendar-check")}</span><b></b><button type="button" class="bk-back">Change</button></div>
-      <div class="bk-fields">
-        <label class="bk-f"><span>Your name</span><input name="name" autocomplete="name" required enterkeyhint="next"><em class="bk-err"></em></label>
-        <label class="bk-f"><span>Mobile</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0412 345 678" required enterkeyhint="next"><em class="bk-err"></em></label>
-        <label class="bk-f"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" required enterkeyhint="next"><em class="bk-err"></em></label>
-        <label class="bk-f"><span>Child's age <i>(optional)</i></span><select name="age"><option value="">Select</option>{ages}</select></label>
-      </div>
-      <input class="bk-hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn bk-submit" type="submit"><span>Book my free visit</span>{icon("arrow-right")}</button>
-      <p class="bk-fine">No obligation. We only use your details to arrange your visit. <a href="/privacy-policy/">Privacy</a></p>
-    </form>
-    <div class="bk-step bk-oops" data-step="err" hidden role="alert">
-      <p class="bk-oops-h">We couldn't load the booking times.</p>
-      <p>Call us and we'll find a time together, or use our backup calendar.</p>
-      <div class="btns">{btn_call("booker-fallback", "", "Call " + BIZ["phone"])}<a class="btn btn-ghost" href="{CAL}" target="_blank" rel="noopener" data-loc="booker-fallback">Backup calendar</a></div>
-    </div>
+def cal_box(loc, eager=False):
+    """The GHL booking calendar, inside a card in the site's style. Loaded when close to view."""
+    return f'''<div class="calcard">
+  <div class="calcard-top">
+    <p class="calcard-title">Free centre visit</p>
+    <ul class="calcard-meta"><li>{icon("clock")}30 minutes</li><li>{icon("map-pin")}9 Karlowan Place, Forster</li><li>{icon("smiley")}Bring your little one</li><li>{icon("seal-check")}No obligation</li></ul>
   </div>
-  <noscript><p class="bk-noscript">Booking needs JavaScript. <a href="{CAL}">Open our booking calendar</a> or call <a href="tel:{BIZ["tel"]}">{BIZ["phone"]}</a>.</p></noscript>
-</div>'''
+  <div class="cal" data-cal="{CAL}" data-cal-id="{CAL_ID}_{loc}"{' data-eager' if eager else ''}>
+    <div class="cal-wait" aria-hidden="true"><span class="pulse">{icon("calendar-check")}</span>Loading available visit times</div>
+    <noscript><p class="cal-fallback">Our booking calendar needs JavaScript. <a href="{CAL}">Open the calendar</a> or call <a href="tel:{BIZ["tel"]}">{BIZ["phone"]}</a>.</p></noscript>
+  </div>
+</div>
+<p class="cal-fallback">Calendar not showing? <a href="{CAL}" target="_blank" rel="noopener">Open it in a new tab</a> or call <a href="tel:{BIZ["tel"]}" data-loc="cal-fallback">{BIZ["phone"]}</a>.</p>'''
 
 def b_book(b=None):
     b = b or {}
@@ -141,12 +115,14 @@ def b_book(b=None):
     p = b.get("p", "Choose a day and time that suits you. We'll show you around, answer your questions and check which days are free for your child.")
     ticks = b.get("ticks", ["Free, with no obligation to enrol", "Bring your child along", "Check available days and your fee estimate"])
     li = "".join(f"<li>{icon('check-circle')}<span>{t}</span></li>" for t in ticks)
-    tag = "h1" if b.get("h1") else "h2"
-    top = " book-top" if b.get("h1") else ""
+    top = b.get("h1")
+    tag = "h1" if top else "h2"
+    r = BIZ["review"]
+    proof = (f'<div class="book-proof">{STARS}<p>&ldquo;{r["text"].split(". ")[0]}.&rdquo; <span>{r["name"]}, Google review</span></p></div>')
     return f'''
-<section class="sec{top}" id="book"><div class="wrap book">
-  <div class="book-head"><{tag}>{h}</{tag}><p class="lede">{p}</p></div>
-  <div class="book-cal">{booker("page" if b.get("h1") else "section", b.get("eager", False))}</div>
+<section class="sec{" book-top" if top else ""}" id="book"><div class="wrap">
+  <div class="book-head"><{tag}>{h}</{tag}><p class="lede">{p}</p>{proof}</div>
+  <div class="book-cal">{cal_box("page" if top else "sec", b.get("eager", False))}</div>
   <div class="book-more"><ul class="ticks">{li}</ul>
     <div class="book-call"><span class="fi c-purple">{icon("phone")}</span><div><small>Rather talk to someone?</small><a href="tel:{BIZ["tel"]}" data-loc="book-section">{BIZ["phone"]}</a></div></div>
   </div>
@@ -490,7 +466,7 @@ def render(p, body, home=False):
 <link rel="preload" href="/assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
 {preload}
-<link rel="preconnect" href="https://backend.leadconnectorhq.com" crossorigin>
+<link rel="preconnect" href="https://api.leadconnectorhq.com"><link rel="preconnect" href="https://link.msgsndr.com">
 <link rel="stylesheet" href="/assets/site.css?v={ASSET_V}">
 <script type="application/ld+json">{schema(p)}</script>
 </head>
@@ -507,9 +483,10 @@ def render(p, body, home=False):
 
 def build():
     global ASSET_V
-    if os.path.exists(DIST):
-        shutil.rmtree(DIST)
-    os.makedirs(DIST)
+    os.makedirs(DIST, exist_ok=True)
+    for n in os.listdir(DIST):  # empty dist in place, so a running preview server keeps working
+        q = os.path.join(DIST, n)
+        shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
     # assets
     shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(DIST, "assets"), ignore=shutil.ignore_patterns("icons", "*.png") if False else shutil.ignore_patterns("icons"))
     for f in ("site.css", "site.js"):
@@ -553,7 +530,6 @@ def build():
     # hosting helpers (Netlify / Cloudflare Pages read _headers; Vercel reads vercel.json)
     open(os.path.join(DIST, "_headers"), "w").write("/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n")
     open(os.path.join(DIST, "vercel.json"), "w").write(json.dumps({"cleanUrls": True, "trailingSlash": True, "headers": [{"source": "/assets/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}]}, indent=1))
-    shutil.copytree(os.path.join(ROOT, "api"), os.path.join(DIST, "api"))
     print(f"built {len(urls)} indexable pages + thank-you + 404 into dist/")
 
 def llms(urls):

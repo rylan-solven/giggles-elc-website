@@ -97,105 +97,38 @@
     else if (href.includes('/book-a-tour/')) window.dataLayer.push({ event: 'book_tour_click', location: a.dataset.loc || '' });
   });
 
-  // ---------- booker: our front end, GHL calendar behind it
-  const TZ = 'Australia/Sydney';
-  const fDay = new Intl.DateTimeFormat('en-AU', { timeZone: TZ, weekday: 'short' });
-  const fNum = new Intl.DateTimeFormat('en-AU', { timeZone: TZ, day: 'numeric' });
-  const fMon = new Intl.DateTimeFormat('en-AU', { timeZone: TZ, month: 'short' });
-  const fTime = new Intl.DateTimeFormat('en-AU', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
-  const fLong = new Intl.DateTimeFormat('en-AU', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
-  const tm = (dt) => fTime.format(dt).replace(/\s/g, '').toLowerCase();
-  const nice = (iso) => { const dt = new Date(iso); return `${fLong.format(dt)} at ${tm(dt)}`; };
-  let slotsP = null;
-  const getSlots = (calId) => slotsP || (slotsP = (async () => {
-    const now = Date.now();
-    const r = await fetch(`https://backend.leadconnectorhq.com/calendars/${calId}/free-slots?startDate=${now}&endDate=${now + 30 * 864e5}&timezone=${TZ}`);
-    if (!r.ok) throw new Error('slots ' + r.status);
-    const j = await r.json(); delete j.traceId;
-    const days = Object.keys(j).filter((k) => j[k].slots && j[k].slots.length).sort().map((k) => ({ key: k, slots: j[k].slots }));
-    if (!days.length) throw new Error('no slots');
-    return days;
-  })().catch((e) => { slotsP = null; throw e; }));
-
-  const phoneOK = (v) => { const n = v.replace(/[^\d+]/g, '').replace(/^\+?61/, '0'); return /^0[2-478]\d{8}$/.test(n); };
-  const emailOK = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
-
-  const setupBooker = (bk) => {
-    if (bk.dataset.ready) return; bk.dataset.ready = '1';
-    const calId = bk.dataset.calId, loc = bk.dataset.loc;
-    const daysEl = bk.querySelector('.bk-days'), timesEl = bk.querySelector('.bk-times');
-    const s1 = bk.querySelector('[data-step="1"]'), form = bk.querySelector('[data-step="2"]'), oops = bk.querySelector('[data-step="err"]');
-    const picked = bk.querySelector('.bk-picked b'), submit = form.querySelector('.bk-submit');
-    const started = Date.now(); let slot = null, days = [];
-    const show = (step) => { [s1, form, oops].forEach((el) => (el.hidden = el !== step)); };
-    const fail = (h) => { if (h) oops.querySelector('.bk-oops-h').textContent = h; show(oops); };
-    const renderTimes = (day) => {
-      timesEl.innerHTML = day.slots.map((iso) => `<button type="button" class="bk-time" data-slot="${iso}">${tm(new Date(iso))}</button>`).join('');
-    };
-    const renderDays = () => {
-      daysEl.innerHTML = days.map((dd, i) => {
-        const dt = new Date(dd.slots[0]);
-        return `<button type="button" class="bk-day" data-i="${i}" aria-pressed="${i === 0}"><small>${fDay.format(dt)}</small><b>${fNum.format(dt)}</b><small>${fMon.format(dt)}</small></button>`;
-      }).join('');
-      renderTimes(days[0]);
-    };
-    getSlots(calId).then((d0) => { days = d0; renderDays(); }).catch(() => fail());
-    daysEl.addEventListener('click', (e) => {
-      const b = e.target.closest('.bk-day'); if (!b) return;
-      daysEl.querySelectorAll('.bk-day').forEach((x) => x.setAttribute('aria-pressed', x === b));
-      renderTimes(days[+b.dataset.i]);
-    });
-    timesEl.addEventListener('click', (e) => {
-      const b = e.target.closest('.bk-time'); if (!b) return;
-      slot = b.dataset.slot; picked.textContent = nice(slot);
-      track('TourTimeSelected', { location: loc }, null, true);
-      show(form);
-      if (bk.getBoundingClientRect().top < 0 || innerWidth <= 900) bk.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-      form.querySelector('[name=name]').focus({ preventScroll: true });
-    });
-    bk.querySelector('.bk-back').addEventListener('click', () => { show(s1); timesEl.querySelector(`[data-slot="${slot}"]`)?.focus(); });
-    const err = (name, msg) => { const f = form.querySelector(`[name=${name}]`); f.closest('.bk-f').classList.toggle('bad', !!msg); f.setAttribute('aria-invalid', !!msg); f.nextElementSibling.textContent = msg || ''; return !msg; };
-    form.addEventListener('input', (e) => { const f = e.target.closest('.bk-f.bad'); if (f) { f.classList.remove('bad'); f.querySelector('.bk-err').textContent = ''; } });
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const v = Object.fromEntries(new FormData(form));
-      const ok = [err('name', v.name.trim().length < 2 ? 'Please add your name' : ''),
-        err('phone', phoneOK(v.phone) ? '' : 'Please check your mobile number'),
-        err('email', emailOK(v.email) ? '' : 'Please check your email address')];
-      if (ok.includes(false)) { form.querySelector('.bad input')?.focus(); return; }
-      if (v.company || Date.now() - started < 2500) return; // bots
-      submit.disabled = true; submit.classList.add('loading'); submit.firstElementChild.textContent = 'Booking your visit';
-      const ids = { schedule: uid(), lead: uid() };
-      let attr = {}; try { attr = JSON.parse(sessionStorage.getItem('gg_attr') || '{}'); } catch {}
-      try {
-        const r = await fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-          calendarId: calId, slot, name: v.name.trim(), phone: v.phone, email: v.email.trim(), age: v.age,
-          page: location.href, attr, fbp: cookie('_fbp'), fbc: cookie('_fbc'), eventIds: ids }) });
-        const j = await r.json().catch(() => ({}));
-        if (r.status === 409) { slotsP = null; submit.disabled = false; submit.classList.remove('loading'); submit.firstElementChild.textContent = 'Book my free visit';
-          show(s1); timesEl.innerHTML = '<p class="bk-note">Sorry, that time was just taken. Here are the latest times.</p>'; getSlots(calId).then((d0) => { days = d0; renderDays(); }).catch(() => fail()); return; }
-        if (!r.ok || !j.ok) throw new Error(j.error || r.status);
-        track('Schedule', { content_name: 'Centre visit', location: loc }, ids.schedule);
-        track('Lead', { content_name: 'Centre visit', location: loc }, ids.lead);
-        location.href = '/thank-you/?t=' + encodeURIComponent(slot);
-      } catch (x) {
-        submit.disabled = false; submit.classList.remove('loading'); submit.firstElementChild.textContent = 'Book my free visit';
-        window.dataLayer.push({ event: 'booking_error', error: String(x) });
-        fail("Sorry, we couldn't lock that time in online.");
-      }
-    });
+  // ---------- GHL booking calendar: load when close to view
+  const cals = d.querySelectorAll('[data-cal]');
+  let scriptAdded = false, seen = false;
+  const loadCal = (box) => {
+    if (box.dataset.loaded) return; box.dataset.loaded = '1';
+    const f = d.createElement('iframe');
+    let src = box.dataset.cal;
+    try { const a = JSON.parse(sessionStorage.getItem('gg_attr') || '{}'); const u = new URLSearchParams(Object.entries(a).filter(([k]) => k.startsWith('utm_'))); if ([...u].length) src += '?' + u; } catch {}
+    f.src = src; f.id = box.dataset.calId; f.title = 'Book a free visit to Giggles';
+    f.setAttribute('scrolling', 'no'); f.style.overflow = 'hidden';
+    box.appendChild(f);
+    if (!scriptAdded) { scriptAdded = true; const sc = d.createElement('script'); sc.src = 'https://link.msgsndr.com/js/form_embed.js'; sc.async = true; d.body.appendChild(sc); }
+    f.addEventListener('load', () => box.classList.add('ready'));
   };
-  const bks = d.querySelectorAll('[data-booker]');
-  let seen = false;
-  const bo2 = io((es) => es.forEach((e) => {
-    if (e.isIntersecting) { setupBooker(e.target); if (!seen) { seen = true; track('ViewContent', { content_name: 'Tour calendar' }); } }
-    if (bar) bar.classList.toggle('away', e.isIntersecting);
-  }), { rootMargin: '600px 0px -10% 0px' });
-  bks.forEach((b) => (b.hasAttribute('data-eager') || !bo2 ? setupBooker(b) : null));
-  bks.forEach((b) => bo2 && bo2.observe(b));
-  if (bks.length && !bo2) bks.forEach(setupBooker);
+  const co = io((es) => es.forEach((e) => {
+    if (e.isIntersecting) { loadCal(e.target); if (!seen) { seen = true; track('ViewContent', { content_name: 'Visit calendar' }); } }
+  }), { rootMargin: '700px 0px 0px 0px' });
+  cals.forEach((c) => (c.hasAttribute('data-eager') || !co ? loadCal(c) : null));
+  cals.forEach((c) => co && co.observe(c));
+  // hide the sticky bar while the calendar itself is on screen
+  const vo = io((es) => es.forEach((e) => bar && bar.classList.toggle('away', e.isIntersecting)), { threshold: 0.25 });
+  cals.forEach((c) => vo && vo.observe(c));
 
-  // thank-you page: show the booked time
-  const ty = d.querySelector('[data-ty-time]'), t = qs.get('t');
-  if (ty && t && !isNaN(Date.parse(t))) { ty.querySelector('b').textContent = nice(t); ty.hidden = false; }
+  // thank-you page (GHL calendar redirects here after a booking): count the conversion once per session
+  if (d.querySelector('.ty-hero')) {
+    try {
+      if (!sessionStorage.getItem('gg_booked')) {
+        sessionStorage.setItem('gg_booked', '1');
+        const id = uid();
+        track('Schedule', { content_name: 'Centre visit' }, id);
+        track('Lead', { content_name: 'Centre visit' }, id + '-l');
+      }
+    } catch {}
+  }
 })();
