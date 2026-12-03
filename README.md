@@ -8,8 +8,13 @@ Static 20-page site. No framework. Look: the approved v8 "Garden Party" mock (be
 - Photos: originals in `../../Photos/Originals (WhatsApp 3 Dec)/`. Re-grade with `python3 src/assets.py <logo-render.png>`
 - Preview: `cd dist && python3 -m http.server 8765` then open http://127.0.0.1:8765
 
-Booking calendar: GHL widget g5eWUE80S676K8Geshs0 (embedded on home, /book-a-tour/, /contact/).
-Set the calendar's redirect after booking to https://giggleselc.com/thank-you/ in GHL.
+Booking: our own booker (home, /book-a-tour/, /contact/) in the site's style, with GHL as the backend.
+- Times load live from GHL calendar g5eWUE80S676K8Geshs0 (public free-slots feed).
+- Bookings POST to /api/book (api/book.js, a Vercel function) which upserts the contact, creates the appointment in that GHL calendar (notifications on, so GHL workflows fire), adds a note (child's age, page, UTMs) and sends Meta CAPI events.
+- Then the visitor lands on /thank-you/ showing their time. If anything fails they get call + backup GHL calendar.
+- Host env vars needed: GHL_TOKEN (Private Integration, contacts + calendar events write), GHL_LOCATION_ID. For Meta: META_PIXEL_ID, META_CAPI_TOKEN (optional META_TEST_CODE). Also set BIZ["meta_pixel"] in src/pages.py to load the browser pixel.
+- Meta events: PageView, ViewContent (booker seen), TourTimeSelected (custom), Schedule + Lead on booking (browser + server, same event IDs so Meta de-duplicates), Contact on call taps.
+- Test the function without touching GHL: node with a mocked fetch (see git history); never test against the live calendar without telling the centre.
 
 Before launch:
 - Point giggleselc.com (currently Squarespace "Coming soon") at the host

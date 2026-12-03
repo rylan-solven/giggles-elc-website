@@ -25,6 +25,9 @@ BIZ = dict(
         text="We absolutely love the staff. They are all so friendly and accommodating and my girl is always happy to go.",
     ),
     logo_h360=_logo.size[1],
+    # Meta Pixel ID (numbers only). Leave "" until the ad account pixel exists; events still go to dataLayer.
+    meta_pixel="",
+    areas=["Forster", "Tuncurry", "Green Point", "Hallidays Point", "Pacific Palms", "Nabiac"],
 )
 
 PHOTOS = {
@@ -540,7 +543,7 @@ dict(slug="childcare-forster", nav="Childcare in Forster", priority="0.8", img="
             ("cookie", "lime", "Included", "Morning tea, afternoon tea and nappies."),
         ]),
         dict(type="visit"),
-        related("long-day-care", "childcare-tuncurry", "book-a-tour"),
+        related("long-day-care", "preschool-program", "before-and-after-school-care", h="Care for Forster families"),
         CTA,
      ]),
 
@@ -556,7 +559,7 @@ dict(slug="childcare-tuncurry", nav="Childcare near Tuncurry", priority="0.7", i
             "<p>Plenty of Tuncurry families work in Forster or pass through it every day. Giggles fits neatly into that drive, with drop-off from 7am and pick-up until 6pm.</p>"
             "<p>What makes it worth it is the size. With only 29 places, your child gets a calm, homely day with educators who know them well, plus a big shaded yard with a fort, three slides and a sandpit.</p>"),
         dict(type="visit", h="Getting here from Tuncurry"),
-        related("long-day-care", "childcare-forster", "book-a-tour"),
+        related("long-day-care", "before-and-after-school-care", "vacation-care", h="Care for Tuncurry families"),
         CTA,
      ]),
 
@@ -567,9 +570,8 @@ dict(slug="book-a-tour", nav="Book a tour", priority="0.9", custom_hero=True,
      desc="Book a free tour of Giggles Early Learning Centre in Forster. Choose a time online in about a minute, meet the educators and see the yard.",
      h1="Book a free tour", lede="",
      blocks=[
-        dict(type="html", html="<div class='wrap' style='padding-top:clamp(24px,3vw,36px)'><ol class='crumbs'><li><a href='/'>Home</a></li><li aria-current='page'>Book a tour</li></ol></div>"),
-        dict(type="book", h1=True, eager=True, h="Book a free tour of Giggles",
-             p="Choose a day and time below. We'll show you around, answer your questions and check which days are free for your child.",
+        dict(type="book", h1=True, eager=True, h="Book a free visit to Giggles",
+             p="Pick a time below. Takes under a minute, and there is no obligation to enrol.",
              ticks=["Free, with no obligation to enrol", "Bring your child along", "Talk through days and your fee estimate"]),
         dict(type="steps", band=True, h="What happens on your tour", items=[
             ("We show you around", "See the rooms, the play spaces and the big shaded yard with the fort and sandpit."),
@@ -591,31 +593,48 @@ dict(slug="contact", nav="Contact", priority="0.8", custom_hero=False,
         dict(type="book", h="Prefer to see it for yourself?", p="Book a free tour and we will show you around."),
      ]),
 
-dict(slug="privacy-policy", nav="Privacy policy", priority="0.2",
+dict(slug="privacy-policy", nav="Privacy policy", priority="0.3",
      blurb="How we look after your information.",
-     title="Privacy Policy | Giggles Early Learning Centre",
-     desc="How Giggles Early Learning Centre collects, uses and protects personal information on this website, in line with the Australian Privacy Principles.",
+     title="Privacy Policy | Giggles Early Learning Centre Forster",
+     desc="How Giggles Early Learning Centre in Forster NSW collects, uses, shares and protects personal information, in line with the Australian Privacy Principles.",
      h1="Privacy policy", hero_ctas=False,
-     lede="How we collect, use and look after personal information you share with us through this website.",
+     lede="How Giggles Early Learning Centre collects, uses, shares and looks after personal information, including what you share when you book a visit on this website.",
      blocks=[
-        dict(type="prose", h="Our commitment", html=
-            "<p>Giggles Early Learning Centre respects your privacy. We handle personal information in line with the <em>Privacy Act 1988</em> (Cth) and the Australian Privacy Principles, and in line with our obligations under the Education and Care Services National Law and Regulations.</p>"
-            "<h3>What we collect through this website</h3>"
-            "<p>When you book a tour or contact us, we collect the details you give us, such as your name, phone number, email address and information about your child and the care you need.</p>"
-            "<p>Our tour booking calendar is provided by LeadConnector (HighLevel). Information you enter into the calendar is stored on their systems so we can manage your booking and contact you about it.</p>"
-            "<p>Our website may use cookies and similar tools to understand how visitors use the site, and to measure and improve our advertising. You can block cookies in your browser settings.</p>"
-            "<h3>How we use your information</h3>"
-            "<ul><li>To arrange and confirm your tour and answer your questions</li><li>To talk with you about enrolment and availability</li><li>To send reminders and information you have asked for</li><li>To improve our website and services</li></ul>"
-            "<p>We do not sell your personal information.</p>"
-            "<h3>Enrolment records</h3>"
-            "<p>If you enrol, we collect further information about your child and family as required by law. This is handled under our enrolment and privacy procedures, which we will give you at enrolment.</p>"
+        dict(type="prose", h="Who we are", html=
+            "<p>This policy applies to Giggles Early Learning Centre, an approved education and care service (service approval SE-00007339) at 9 Karlowan Place, Forster NSW 2428, and to this website, giggleselc.com. In this policy, \"we\", \"us\" and \"our\" means Giggles Early Learning Centre.</p>"
+            "<p>We handle personal information in line with the <em>Privacy Act 1988</em> (Cth), the Australian Privacy Principles (APPs) and our obligations under the Education and Care Services National Law and Regulations.</p>"
+            "<h3>What we collect</h3>"
+            "<ul><li><strong>When you book a visit:</strong> your name, mobile number, email address, your child's age (if you choose to share it) and the visit time you pick.</li>"
+            "<li><strong>When you call, email or message us:</strong> the details you give us and notes about what you asked.</li>"
+            "<li><strong>When you use the website:</strong> technical information such as your IP address, browser and device type, pages viewed, the page that referred you and campaign tags in the link you followed (for example from a Facebook or Instagram ad). This is collected through cookies and similar tools.</li>"
+            "<li><strong>If you enrol:</strong> further information about your child and family, including health and other sensitive information, as required by law. This is covered by the privacy procedures we give you at enrolment.</li></ul>"
+            "<p>You can contact us without giving your name, for example by calling to ask a general question, but we need contact details to book a visit.</p>"
+            "<h3>How we use it</h3>"
+            "<ul><li>To book, confirm and remind you about your visit, and to contact you about it</li><li>To answer your questions about care, availability, fees and the Child Care Subsidy</li><li>To manage enrolment and meet our legal obligations</li><li>To understand how people use our website and to measure and improve our advertising</li><li>To send you information you have asked for</li></ul>"
+            "<p>We do not sell your personal information.</p>"),
+        dict(type="prose", band=True, h="Who we share it with", html=
+            "<p>We use a small number of trusted service providers to run our booking system and website. They may only use your information to provide their service to us.</p>"
+            "<ul><li><strong>HighLevel (LeadConnector):</strong> our booking calendar and customer relationship system. Your booking details are stored there, and it may send you booking confirmations and reminders by email or SMS.</li>"
+            "<li><strong>Meta Platforms (Facebook and Instagram):</strong> we use the Meta Pixel and Conversions API to measure how well our ads work and to show our ads to people likely to be interested. When you book, we may share an encrypted (hashed) version of your email address and phone number, plus technical information such as your IP address and browser, so Meta can match the booking to an ad. Meta cannot read the hashed details.</li>"
+            "<li><strong>Google:</strong> our map is provided by Google Maps, which may set its own cookies when it loads.</li>"
+            "<li><strong>Our website host:</strong> which keeps standard server logs for security.</li></ul>"
+            "<p><strong>Overseas disclosure:</strong> these providers may store or process information outside Australia, including in the United States. We take reasonable steps to make sure they handle it in a way that is consistent with the APPs.</p>"
+            "<p>We may also share information where the law requires or allows it, for example with the NSW Department of Education as the regulatory authority, or with Services Australia for the Child Care Subsidy once you enrol.</p>"),
+        dict(type="prose", h="Cookies and your choices", html=
+            "<p>Cookies are small files saved by your browser. We use them to keep the website working, to understand visits and to measure advertising. You can block or delete cookies in your browser settings, and the site will still work.</p>"
+            "<ul><li>To control the ads you see on Facebook and Instagram, visit your <a href='https://www.facebook.com/adpreferences' target='_blank' rel='noopener'>Meta ad preferences</a>.</li>"
+            "<li>To stop marketing messages from us, reply STOP to an SMS, use the unsubscribe link in an email, or tell us. We will still contact you about a visit you have booked.</li></ul>"
+            "<h3>Keeping it safe</h3>"
+            "<p>We take reasonable steps to protect personal information from misuse, loss and unauthorised access, including using secure (HTTPS) connections and limiting access to staff who need it. We keep booking enquiries only for as long as we need them, and we keep enrolment records for the periods set by law. If a data breach is likely to cause serious harm, we will follow the Notifiable Data Breaches scheme.</p>"
             "<h3>Access, correction and complaints</h3>"
-            "<p>You can ask to see or correct the personal information we hold about you. If you have a privacy question or concern, contact us on <a href='tel:+61265552522'>(02) 6555 2522</a> or <a href='mailto:gigglesinfo@giggleselc.com'>gigglesinfo@giggleselc.com</a>. If you are not happy with our response, you can contact the <a href='https://www.oaic.gov.au/' target='_blank' rel='noopener'>Office of the Australian Information Commissioner</a>.</p>"
+            "<p>You can ask to see or correct the personal information we hold about you. If you have a privacy question or complaint, contact us on <a href='tel:+61265552522'>(02) 6555 2522</a>, email <a href='mailto:gigglesinfo@giggleselc.com'>gigglesinfo@giggleselc.com</a> or write to 9 Karlowan Place, Forster NSW 2428. We aim to respond within 30 days. If you are not happy with our response, you can contact the <a href='https://www.oaic.gov.au/' target='_blank' rel='noopener'>Office of the Australian Information Commissioner</a> on 1300 363 992.</p>"
+            "<h3>Changes to this policy</h3>"
+            "<p>We may update this policy from time to time. The latest version is always on this page.</p>"
             "<p class='updated'>Last updated: 3 December 2026</p>"),
      ]),
 
-dict(slug="thank-you", nav="Tour booked", noindex=True, custom_hero=True,
-     blurb="", title="Your Tour Is Booked | Giggles Early Learning Centre",
+dict(slug="thank-you", nav="Visit booked", noindex=True, custom_hero=True,
+     blurb="", title="Your Visit Is Booked | Giggles Early Learning Centre",
      desc="Thanks for booking a tour of Giggles Early Learning Centre in Forster.", h1="Your tour is booked", lede="",
      blocks=[
         dict(type="html", html="TY_HERO"),
@@ -632,5 +651,5 @@ dict(slug="thank-you", nav="Tour booked", noindex=True, custom_hero=True,
 for p in PAGES:
     if p["slug"] == "thank-you":
         p["blocks"][0]["html"] = (
-            "<section class='ty-hero'><div class='wrap'><span class='tick'>@@TICK@@</span><h1>Your tour is booked. We can't wait to meet you.</h1>"
+            "<section class='ty-hero'><div class='wrap'><span class='tick'>@@TICK@@</span><h1>Your visit is booked. We can't wait to meet you.</h1><p class='ty-time' data-ty-time hidden>@@CAL@@<span>See you <b></b></span></p>"
             "<p class='lede'>Thanks for choosing to visit Giggles. If anything changes, call us on <a href='tel:+61265552522'>(02) 6555 2522</a> and we will find another time.</p></div></section>")

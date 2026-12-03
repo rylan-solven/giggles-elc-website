@@ -95,11 +95,45 @@ def b_cta(b=None):
   </div>
 </div></section>'''
 
-def cal_box(eager=False):
-    return f'''<div class="cal" data-cal="{CAL}" data-cal-id="{CAL_ID}_{'p' if eager else 'h'}"{' data-eager' if eager else ''}>
-      <div class="cal-wait" aria-hidden="true"><span class="pulse">{icon("calendar-check")}</span>Loading available tour times</div>
-      <noscript><p class="cal-fallback">Our booking calendar needs JavaScript. <a href="{CAL}">Open the calendar</a> or call <a href="tel:{BIZ["tel"]}">{BIZ["phone"]}</a>.</p></noscript>
-    </div>'''
+AGES = ["Under 1", "1 year", "2 years", "3 years", "4 years", "5 years", "School age"]
+def booker(loc, eager=False):
+    """Our own booking front end. Times come live from the GHL calendar; bookings go to GHL via /api/book."""
+    ages = "".join(f"<option>{a}</option>" for a in AGES)
+    u = f"bk-{loc}"
+    return f'''<div class="bk" data-booker data-cal-id="{CAL_ID}" data-loc="{loc}"{' data-eager' if eager else ''}>
+  <aside class="bk-side">
+    <p class="bk-org">Giggles Early Learning Centre</p>
+    <p class="bk-title">Free centre visit</p>
+    <ul class="bk-meta"><li>{icon("clock")}30 minutes</li><li>{icon("map-pin")}9 Karlowan Place, Forster</li><li>{icon("smiley")}Bring your little one</li></ul>
+    <p class="bk-desc">Meet the educators, see the rooms and the yard, and ask about available days.</p>
+  </aside>
+  <div class="bk-main">
+    <div class="bk-step" data-step="1">
+      <p class="bk-label" id="{u}-d">1. Pick a day</p>
+      <div class="bk-days" role="group" aria-labelledby="{u}-d"><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span></div>
+      <p class="bk-label" id="{u}-t">2. Pick a time</p>
+      <div class="bk-times" role="group" aria-labelledby="{u}-t" aria-live="polite"><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span></div>
+    </div>
+    <form class="bk-step" data-step="2" hidden novalidate>
+      <div class="bk-picked"><span class="bk-pick-ic">{icon("calendar-check")}</span><b></b><button type="button" class="bk-back">Change</button></div>
+      <div class="bk-fields">
+        <label class="bk-f"><span>Your name</span><input name="name" autocomplete="name" required enterkeyhint="next"><em class="bk-err"></em></label>
+        <label class="bk-f"><span>Mobile</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0412 345 678" required enterkeyhint="next"><em class="bk-err"></em></label>
+        <label class="bk-f"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" required enterkeyhint="next"><em class="bk-err"></em></label>
+        <label class="bk-f"><span>Child's age <i>(optional)</i></span><select name="age"><option value="">Select</option>{ages}</select></label>
+      </div>
+      <input class="bk-hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn bk-submit" type="submit"><span>Book my free visit</span>{icon("arrow-right")}</button>
+      <p class="bk-fine">No obligation. We only use your details to arrange your visit. <a href="/privacy-policy/">Privacy</a></p>
+    </form>
+    <div class="bk-step bk-oops" data-step="err" hidden role="alert">
+      <p class="bk-oops-h">We couldn't load the booking times.</p>
+      <p>Call us and we'll find a time together, or use our backup calendar.</p>
+      <div class="btns">{btn_call("booker-fallback", "", "Call " + BIZ["phone"])}<a class="btn btn-ghost" href="{CAL}" target="_blank" rel="noopener" data-loc="booker-fallback">Backup calendar</a></div>
+    </div>
+  </div>
+  <noscript><p class="bk-noscript">Booking needs JavaScript. <a href="{CAL}">Open our booking calendar</a> or call <a href="tel:{BIZ["tel"]}">{BIZ["phone"]}</a>.</p></noscript>
+</div>'''
 
 def b_book(b=None):
     b = b or {}
@@ -108,13 +142,14 @@ def b_book(b=None):
     ticks = b.get("ticks", ["Free, with no obligation to enrol", "Bring your child along", "Check available days and your fee estimate"])
     li = "".join(f"<li>{icon('check-circle')}<span>{t}</span></li>" for t in ticks)
     tag = "h1" if b.get("h1") else "h2"
+    top = " book-top" if b.get("h1") else ""
     return f'''
-<section class="sec" id="book"><div class="wrap book">
-  <div class="book-copy rv"><{tag}>{h}</{tag}><p class="lede">{p}</p><ul class="ticks">{li}</ul>
+<section class="sec{top}" id="book"><div class="wrap book">
+  <div class="book-head"><{tag}>{h}</{tag}><p class="lede">{p}</p></div>
+  <div class="book-cal">{booker("page" if b.get("h1") else "section", b.get("eager", False))}</div>
+  <div class="book-more"><ul class="ticks">{li}</ul>
     <div class="book-call"><span class="fi c-purple">{icon("phone")}</span><div><small>Rather talk to someone?</small><a href="tel:{BIZ["tel"]}" data-loc="book-section">{BIZ["phone"]}</a></div></div>
   </div>
-  <div class="rv" style="--d:1">{cal_box(b.get("eager", False))}
-    <p class="cal-fallback">Calendar not showing? <a href="{CAL}" target="_blank" rel="noopener">Open it in a new tab</a>.</p></div>
 </div></section>'''
 
 MAP_Q = "9+Karlowan+Place,+Forster+NSW+2428"
@@ -135,6 +170,13 @@ def b_visit(b=None):
     <iframe title="Map showing Giggles Early Learning Centre, 9 Karlowan Place, Forster" data-src="https://www.google.com/maps/embed?origin=mfe&amp;pb=!1m3!2m1!1s{MAP_Q}!6i15" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
   </div>
 </div></section>'''
+
+def areas_strip(p):
+    a = BIZ["areas"]
+    names = ", ".join(a[:-1]) + " and " + a[-1]
+    return (f'<section class="sec-tight areas"><div class="wrap"><div class="areas-in rv"><span class="fi c-lime">{icon("map-pin")}</span>'
+            f'<p><b>{p["service"]} for families across the Great Lakes.</b> Giggles is at 9 Karlowan Place, Forster, and welcomes families from {names}. '
+            f'<a href="/childcare-forster/">Childcare in Forster</a> &middot; <a href="/childcare-tuncurry/">Childcare near Tuncurry</a></p></div></div></section>')
 
 def b_answer(b):
     return f'<section class="sec-tight" style="padding-bottom:0"><div class="wrap"><div class="answer rv"><p>{b["text"]}</p></div></div></section>'
@@ -221,7 +263,7 @@ def b_table(b):
     return f'<section class="sec-tight"><div class="wrap"><div class="prose rv" style="max-width:none"><h2>{b["h"]}</h2>{b.get("intro","")}<div class="tbl-wrap"><table class="tbl"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>{note}</div></div></section>'
 
 def b_html(b):
-    return b["html"].replace("@@TICK@@", icon("check")).replace("@@ARROW@@", icon("arrow-right"))
+    return b["html"].replace("@@TICK@@", icon("check")).replace("@@CAL@@", icon("calendar-check")).replace("@@ARROW@@", icon("arrow-right"))
 
 BLOCKS = dict(answer=b_answer, prose=b_prose, split=b_split, features=b_features, steps=b_steps, timeline=b_timeline,
               faq=b_faq, related=b_related, gallery=b_gallery, quote=b_quote, cta=b_cta, book=b_book, visit=b_visit,
@@ -345,6 +387,7 @@ def footer(home=False):
   <div class="ftr-grid">
     <div class="ftr-brand"><img src="/assets/logo/giggles-logo-360.webp" width="360" height="{BIZ["logo_h360"]}" alt="Giggles Early Learning Centre" loading="lazy">
       <address class="nap"><span>{a["street"]}, {a["locality"]} {a["region"]} {a["postcode"]}</span><a href="tel:{BIZ["tel"]}" data-loc="footer">{BIZ["phone"]}</a><a href="mailto:{BIZ["email"]}">{BIZ["email"]}</a><span>Monday to Friday, 7am to 6pm</span></address>
+      <p class="ftr-areas">Childcare for families in {", ".join(BIZ["areas"])} and the Great Lakes.</p>
       <div class="ftr-cta">{btn_book("footer", "btn-sm", "Book a free visit")}</div>
     </div>
     <div><h2>Our care</h2><ul>{col([("long-day-care","Long day care"),("preschool-program","Preschool program"),("before-and-after-school-care","Before and after school care"),("vacation-care","Vacation care"),("a-day-at-giggles","A day at Giggles"),("whats-included","What's included")])}</ul></div>
@@ -367,7 +410,7 @@ def org():
         "description": BIZ["desc"],
         "address": {"@type": "PostalAddress", "streetAddress": a["street"], "addressLocality": a["locality"], "addressRegion": a["region"], "postalCode": a["postcode"], "addressCountry": "AU"},
         "geo": {"@type": "GeoCoordinates", "latitude": GEO[0], "longitude": GEO[1]},
-        "areaServed": [{"@type": "City", "name": n} for n in ("Forster, NSW", "Tuncurry, NSW", "Green Point, NSW", "Hallidays Point, NSW", "Great Lakes, NSW")],
+        "areaServed": [{"@type": "City", "name": a + ", NSW"} for a in BIZ["areas"]] + [{"@type": "AdministrativeArea", "name": "Great Lakes, NSW"}],
         "isAccessibleForFree": False, "currenciesAccepted": "AUD",
         "knowsAbout": ["Long day care", "Preschool program", "Before and after school care", "Vacation care", "Child Care Subsidy"],
         "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "07:00", "closes": "18:00"}],
@@ -390,8 +433,11 @@ def schema(page):
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": page["nav"], "item": url}]})
     if page.get("service"):
-        graph.append({"@type": "Service", "@id": url + "#service", "name": page["service"], "serviceType": page["service"], "provider": {"@id": SITE + "/#centre"},
-                      "areaServed": {"@type": "Place", "name": "Forster and Tuncurry, NSW"}, "description": page["desc"], "url": url})
+        graph.append({"@type": "Service", "@id": url + "#service", "name": page["service"] + " in Forster", "serviceType": page["service"], "provider": {"@id": SITE + "/#centre"},
+                      "areaServed": [{"@type": "City", "name": a + ", NSW"} for a in BIZ["areas"]],
+                      "availableChannel": {"@type": "ServiceChannel", "serviceLocation": {"@id": SITE + "/#centre"}, "servicePhone": BIZ["tel"], "serviceUrl": SITE + BOOK},
+                      "hoursAvailable": {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "07:00", "closes": "18:00"},
+                      "description": page["desc"], "url": url})
     if page.get("article"):
         graph.append({"@type": "Article", "@id": url + "#article", "headline": page["h1"], "description": page["desc"], "dateModified": TODAY, "datePublished": "2026-12-03",
                       "author": {"@id": SITE + "/#centre"}, "publisher": {"@id": SITE + "/#centre"}, "mainEntityOfPage": url,
@@ -422,8 +468,9 @@ def render(p, body, home=False):
         preload = ('<link rel="preload" as="image" href="/assets/img/fort-slides-1920.webp" imagesrcset="/assets/img/fort-slides-640.webp 640w, /assets/img/fort-slides-1200.webp 1200w, /assets/img/fort-slides-1920.webp 1920w" imagesizes="100vw" media="(min-width:861px)">'
                    '<link rel="preload" as="image" href="/assets/img/fort-climb-640.webp" imagesrcset="/assets/img/fort-climb-640.webp 640w, /assets/img/fort-climb-1200.webp 1200w" imagesizes="100vw" media="(max-width:860px)">')
     body_cls = ' class="has-over"' if home else ""
+    px = f' data-pixel="{BIZ["meta_pixel"]}"' if BIZ.get("meta_pixel") else ""
     return f'''<!DOCTYPE html>
-<html lang="en-AU">
+<html lang="en-AU"{px}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -443,6 +490,7 @@ def render(p, body, home=False):
 <link rel="preload" href="/assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
 {preload}
+<link rel="preconnect" href="https://backend.leadconnectorhq.com" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={ASSET_V}">
 <script type="application/ld+json">{schema(p)}</script>
 </head>
@@ -478,7 +526,10 @@ def build():
             body = home_body()
             out = os.path.join(DIST, "index.html")
         else:
-            body = (page_hero(p) if not p.get("custom_hero") else "") + "".join(BLOCKS[b["type"]](b) for b in p["blocks"])
+            blocks = [BLOCKS[b["type"]](b) for b in p["blocks"]]
+            if p.get("service"):
+                blocks.insert(len(blocks) - 1, areas_strip(p))
+            body = (page_hero(p) if not p.get("custom_hero") else "") + "".join(blocks)
             d = os.path.join(DIST, p["slug"])
             os.makedirs(d, exist_ok=True)
             out = os.path.join(d, "index.html")
@@ -502,6 +553,7 @@ def build():
     # hosting helpers (Netlify / Cloudflare Pages read _headers; Vercel reads vercel.json)
     open(os.path.join(DIST, "_headers"), "w").write("/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n")
     open(os.path.join(DIST, "vercel.json"), "w").write(json.dumps({"cleanUrls": True, "trailingSlash": True, "headers": [{"source": "/assets/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}]}, indent=1))
+    shutil.copytree(os.path.join(ROOT, "api"), os.path.join(DIST, "api"))
     print(f"built {len(urls)} indexable pages + thank-you + 404 into dist/")
 
 def llms(urls):
