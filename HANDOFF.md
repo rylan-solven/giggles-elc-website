@@ -11,7 +11,9 @@ Restyle the real 20-page Giggles site so it looks exactly like the approved v8 m
 - `assets/fonts/grandstander.woff2` downloaded.
 - `src/site.css`: FULLY REWRITTEN in the v8 style (beige sky `#e2d8c8`, ground `#f1ebe1`, ink `#17352a`, green `#1b7149`, coral CTA `#ff8a5c`, Grandstander + Nunito, yellow `mark`).
 
-## To do (build.py still emits the OLD markup, so the site is broken until this is done)
+## Status 3 Dec 2026: ALL TO-DO ITEMS BELOW DONE (v8 look live in dist/, screenshots checked desktop 1440 + mobile 390, no console errors, calendar and map load, local SEO added). Left: create GitHub repo RylanYoung/giggles-elc-website and push; deploy.
+
+## To do (done)
 1. `header()`: on the home page add class `over` to `.hdr` and `has-over` to `<body>`. Render both logos in `.brand`: `<img class="logo-col">` (colour) and `<img class="logo-dark">` (giggles-logo-on-dark). Keep `#top-sentinel`.
 2. `home_body()` in this order, using the CSS classes now in site.css:
    - `.hero[data-hero]` with `.hero-bg` picture (desktop fort-slides, mobile fort-climb), `.hero-copy` (H1 "Childcare in Forster, full of <mark>giggles.</mark>", `.sub`, `.btns` with "Book your free visit" coral + "Call us" `.btn-light`, `.cta-note` "Free 30 minute visit. No obligation."), then `.rcard` (Stephanie K. review, rotated).
