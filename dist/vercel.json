@@ -1,6 +1,28 @@
 {
  "cleanUrls": true,
  "trailingSlash": true,
+ "redirects": [
+  {
+   "source": "/before-and-after-school-care",
+   "destination": "/long-day-care/",
+   "permanent": true
+  },
+  {
+   "source": "/vacation-care",
+   "destination": "/long-day-care/",
+   "permanent": true
+  },
+  {
+   "source": "/before-and-after-school-care/",
+   "destination": "/long-day-care/",
+   "permanent": true
+  },
+  {
+   "source": "/vacation-care/",
+   "destination": "/long-day-care/",
+   "permanent": true
+  }
+ ],
  "headers": [
   {
    "source": "/assets/(.*)",

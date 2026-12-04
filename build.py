@@ -366,7 +366,7 @@ def footer(home=False):
       <p class="ftr-areas">Childcare for families in {", ".join(BIZ["areas"])} and the Great Lakes.</p>
       <div class="ftr-cta">{btn_book("footer", "btn-sm", "Book a free visit")}</div>
     </div>
-    <div><h2>Our care</h2><ul>{col([("long-day-care","Long day care"),("preschool-program","Preschool program"),("before-and-after-school-care","Before and after school care"),("vacation-care","Vacation care"),("a-day-at-giggles","A day at Giggles"),("whats-included","What's included")])}</ul></div>
+    <div><h2>Our care</h2><ul>{col([("long-day-care","Long day care"),("preschool-program","Preschool program"),("a-day-at-giggles","A day at Giggles"),("whats-included","What's included")])}</ul></div>
     <div><h2>For parents</h2><ul>{col([("fees-and-child-care-subsidy","Fees and CCS"),("enrolment","How to enrol"),("starting-childcare","Starting childcare"),("choosing-a-childcare-centre","Choosing a centre"),("faq","FAQ"),("gallery","Photo gallery")])}</ul></div>
     <div><h2>Giggles</h2><ul>{col([("about","About us"),("our-centre","Our centre"),("book-a-tour","Book a tour"),("contact","Contact"),("childcare-forster","Childcare in Forster"),("childcare-tuncurry","Childcare near Tuncurry")])}</ul></div>
   </div>
@@ -388,7 +388,7 @@ def org():
         "geo": {"@type": "GeoCoordinates", "latitude": GEO[0], "longitude": GEO[1]},
         "areaServed": [{"@type": "City", "name": a + ", NSW"} for a in BIZ["areas"]] + [{"@type": "AdministrativeArea", "name": "Great Lakes, NSW"}],
         "isAccessibleForFree": False, "currenciesAccepted": "AUD",
-        "knowsAbout": ["Long day care", "Preschool program", "Before and after school care", "Vacation care", "Child Care Subsidy"],
+        "knowsAbout": ["Long day care", "Preschool program", "School readiness", "Early Years Learning Framework", "Child Care Subsidy"],
         "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "07:00", "closes": "18:00"}],
         "identifier": {"@type": "PropertyValue", "propertyID": "ACECQA service approval", "value": BIZ["approval"]},
         "sameAs": [BIZ["facebook"], BIZ["register"]],
@@ -529,7 +529,9 @@ def build():
         "icons": [{"src": "/assets/logo/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/logo/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=1))
     # hosting helpers (Netlify / Cloudflare Pages read _headers; Vercel reads vercel.json)
     open(os.path.join(DIST, "_headers"), "w").write("/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n")
-    open(os.path.join(DIST, "vercel.json"), "w").write(json.dumps({"cleanUrls": True, "trailingSlash": True, "headers": [{"source": "/assets/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}]}, indent=1))
+    gone = [("/before-and-after-school-care/", "/long-day-care/"), ("/vacation-care/", "/long-day-care/")]
+    open(os.path.join(DIST, "_redirects"), "w").write("".join(f"{f} {t} 301\n{f.rstrip('/')} {t} 301\n" for f, t in gone))
+    open(os.path.join(DIST, "vercel.json"), "w").write(json.dumps({"cleanUrls": True, "trailingSlash": True, "redirects": [{"source": f.rstrip("/"), "destination": t, "permanent": True} for f, t in gone] + [{"source": f, "destination": t, "permanent": True} for f, t in gone], "headers": [{"source": "/assets/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}]}, indent=1))
     print(f"built {len(urls)} indexable pages + thank-you + 404 into dist/")
 
 def llms(urls):
@@ -538,7 +540,7 @@ def llms(urls):
              f"- Address: {BIZ['address']['street']}, Forster NSW 2428, Australia",
              f"- Phone: {BIZ['phone']}", f"- Email: {BIZ['email']}", "- Hours: Monday to Friday, 7am to 6pm",
              f"- Approved places: 29 children per day", f"- ACECQA service approval: {BIZ['approval']}",
-             "- Care: long day care, preschool program, before and after school care, vacation care",
+             "- Care: long day care and a preschool (school readiness) program",
              "- Included: morning tea, afternoon tea, nappies, education program, incursions and excursions",
              "- Fees: not published; families can call for an estimate after Child Care Subsidy",
              f"- Book a free tour: {SITE}{BOOK}", "", "## Pages", ""]

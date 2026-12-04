@@ -18,7 +18,7 @@ BIZ = dict(
     approval="SE-00007339",
     register="https://www.acecqa.gov.au/resources/national-registers/services/giggles-early-learning-centre-0",
     facebook="https://www.facebook.com/giggleselc",
-    desc="Giggles Early Learning Centre is a small, homely childcare centre at 9 Karlowan Place, Forster NSW, with 29 places. Long day care, a preschool program, before and after school care and vacation care, Monday to Friday 7am to 6pm.",
+    desc="Giggles Early Learning Centre is a small, homely childcare centre at 9 Karlowan Place, Forster NSW, with 29 places. Long day care and a preschool program, Monday to Friday 7am to 6pm.",
     review=dict(
         name="Stephanie K.",
         short="We absolutely love the staff. My girl is always happy to go. Makes going back to work so much easier knowing she is happy, well looked after and loved.",
@@ -47,8 +47,6 @@ PHOTOS = {
 NAV_CARE = [
     ("long-day-care", "Long day care", "Full days, 7am to 6pm", "sun", "purple"),
     ("preschool-program", "Preschool program", "Getting ready for big school", "backpack", "orange"),
-    ("before-and-after-school-care", "Before and after school care", "For school-age children", "clock", "sky"),
-    ("vacation-care", "Vacation care", "NSW school holidays", "park", "magenta"),
 ]
 
 HOME = dict(
@@ -79,7 +77,7 @@ HOME = dict(
         ("heart", "magenta", "Only 29 places", "Small and homely"),
         ("clock", "purple", "7am to 6pm", "Monday to Friday"),
         ("cookie", "orange", "Snacks and nappies", "Included in your day"),
-        ("backpack", "blue", "Every stage", "Day care to school age"),
+        ("backpack", "blue", "Preschool program", "Ready for big school"),
     ],
     small=dict(
         h="Small enough to know your child by name.",
@@ -87,13 +85,11 @@ HOME = dict(
              "<p>Our rooms are built around calm and play: sensory spaces, hands-on activities and plenty of room to explore.</p>",
         ticks=["Educators who know every child by name", "Play spaces set up fresh with hands-on activities", "A big shaded yard with a fort, sandpit and slides"],
     ),
-    care_h="Childcare and preschool for every stage.",
-    care_p="From little ones still in nappies to school-age kids on holidays, there is a place for them at Giggles.",
+    care_h="Long day care and preschool in Forster.",
+    care_p="From little ones still in nappies to preschoolers getting ready for big school, there is a place for them at Giggles.",
     care=[
         ("long-day-care", "t1", "Long day care", "Full days of play-based learning from 7am to 6pm, with morning tea, afternoon tea and nappies included.", "sun", "purple", "sorting"),
         ("preschool-program", "t2", "Preschool program", "Confidence, friendships and early literacy so they are ready for big school.", "backpack", "orange", "nature-table"),
-        ("before-and-after-school-care", "t3", "Before and after school care", "A calm start and a fun finish either side of the school day.", "bus", "lime", "fort-climb"),
-        ("vacation-care", "t4", "Vacation care", "School holiday days filled with themed activities, incursions and outings.", "park", "sky", "yard-slide"),
     ],
     strip=[
         ("fort-slides", "The fort", "Three slides, stairs and plenty of shade."),
@@ -139,12 +135,12 @@ HOME_PAGE = dict(
     slug="", nav="Home", priority="1.0",
     title="Giggles ELC | Childcare and Preschool in Forster NSW",
     og_title="Giggles Early Learning Centre, Forster",
-    desc="Small, homely childcare in Forster NSW with only 29 places. Long day care, preschool, before and after school care. Open 7am to 6pm. Book a free tour.",
+    desc="Small, homely childcare in Forster NSW with only 29 places. Long day care and a preschool program, open 7am to 6pm. Book a free visit.",
     blocks=[dict(type="faq", items=HOME["faq"])],
     img="fort-slides",
 )
 
-REL_CARE = ["long-day-care", "preschool-program", "before-and-after-school-care", "vacation-care"]
+REL_CARE = ["long-day-care", "preschool-program"]
 
 def related(*slugs, h=None):
     d = dict(type="related", items=list(slugs))
@@ -190,9 +186,9 @@ dict(slug="long-day-care", nav="Long day care", priority="0.9", service="Long da
 
 dict(slug="preschool-program", nav="Preschool program", priority="0.9", service="Preschool program in long day care", img="nature-table", pos="50% 40%",
      blurb="Play-based school readiness with full-day hours.",
-     title="Preschool Program Forster | Giggles Early Learning Centre",
-     desc="A play-based preschool program in Forster that gets children ready for big school, with full-day hours from 7am to 6pm. Book a free tour of Giggles.",
-     h1="A preschool program that gets them ready for big school",
+     title="Preschool in Forster | School Readiness Program | Giggles ELC",
+     desc="Preschool in Forster NSW: a play-based school readiness program inside long day care hours, 7am to 6pm. Small groups, 29 places. Book a free visit.",
+     h1="Preschool in Forster that gets them ready for big school",
      lede="The year before school is a big one. Our preschool program builds the confidence, friendships and skills that make the first day of Kindergarten easier.",
      blocks=[
         dict(type="answer", text="The preschool program at Giggles is a play-based school readiness program for children in the years before school. It runs inside our long day care hours, 7am to 6pm on weekdays, so it suits working families. Learning follows the Early Years Learning Framework and focuses on independence, friendships, early literacy and numeracy."),
@@ -217,55 +213,6 @@ dict(slug="preschool-program", nav="Preschool program", priority="0.9", service=
         CTA,
      ]),
 
-dict(slug="before-and-after-school-care", nav="Before and after school care", priority="0.8", service="Before and after school care", img="fort-climb", pos="50% 35%",
-     blurb="A calm start and a fun finish to the school day.",
-     title="Before and After School Care Forster | Giggles ELC",
-     desc="Before and after school care in Forster NSW for school-age children. Open from 7am and until 6pm, with afternoon tea included. Call Giggles to check days.",
-     h1="Before and after school care in Forster",
-     lede="A calm, friendly place for school-age children before the bell and after it. Open from 7am and until 6pm, with afternoon tea included.",
-     blocks=[
-        dict(type="answer", text="Giggles offers before and after school care for school-age children in Forster. The centre opens at 7am for a calm start to the school day and stays open until 6pm, with afternoon tea and time to play outside. Because Giggles is small, older children get a relaxed, homely space instead of a crowded hall."),
-        dict(type="split", img="yard-slide", h="Mornings without the rush, afternoons with room to play", html=
-            "<p><strong>Before school</strong>, children arrive from 7am to a quiet start. There is time to wake up properly, play with friends and get ready for the day.</p>"
-            "<p><strong>After school</strong>, afternoon tea is waiting. Then it is outside to burn off energy in the yard, or a quiet corner for reading, drawing or homework.</p>"
-            "<p>Talk to us about which school your child goes to and how getting there and back would work for your family.</p>"),
-        dict(type="features", band=True, h="Why families choose Giggles for school-age care", items=[
-            ("house", "purple", "Small and homely", "A familiar place with familiar faces, especially for children who used to come to Giggles."),
-            ("cookie", "orange", "Afternoon tea included", "A snack after school, so they are not running on empty until dinner."),
-            ("tree", "lime", "Time outside", "The fort, slides and yard are there for climbing, running and games."),
-            ("clock", "sky", "Hours that work", "Drop off from 7am and pick up any time before 6pm."),
-        ]),
-        dict(type="faq", items=[
-            ("Which schools do you take children to and from?", "Please call us on (02) 6555 2522 to talk through your child's school and how drop-off and pick-up would work."),
-            ("Can I get Child Care Subsidy for before and after school care?", "Eligible families can claim the Child Care Subsidy for approved care. Ask us how it applies to the sessions you need. Our <a href='/fees-and-child-care-subsidy/'>fees and CCS page</a> covers the basics."),
-            ("Do you also offer care in the school holidays?", "Yes. Have a look at our <a href='/vacation-care/'>vacation care</a> page."),
-        ]),
-        related("vacation-care", "fees-and-child-care-subsidy", "contact"),
-        CTA,
-     ]),
-
-dict(slug="vacation-care", nav="Vacation care", priority="0.8", service="Vacation care", img="yard-slide",
-     blurb="School holiday days that feel like holidays.",
-     title="Vacation Care Forster | School Holiday Care at Giggles",
-     desc="School holiday vacation care in Forster NSW at Giggles. Themed days, incursions and outings, 7am to 6pm on weekdays. Small numbers, so book early.",
-     h1="School holiday care that feels like a holiday",
-     lede="During the NSW school holidays, Giggles opens its doors to school-age children for days of play, themed activities, incursions and outings.",
-     blocks=[
-        dict(type="answer", text="Vacation care at Giggles runs during the NSW school holidays, Monday to Friday from 7am to 6pm, at 9 Karlowan Place, Forster. Days mix themed activities, outdoor play, incursions and excursions. Giggles has only 29 places a day, so holiday days can fill quickly and early booking is a good idea."),
-        dict(type="features", h="What holiday days at Giggles look like", items=[
-            ("sparkle", "magenta", "Themed days", "Dress-ups, special projects and community days that give each day something to look forward to."),
-            ("bus", "blue", "Incursions and excursions", "Visitors who come to the centre and outings that get the kids out and about."),
-            ("tree", "lime", "Lots of outdoor play", "A shaded yard with a fort, slides, a climbing wall and a sandpit."),
-            ("music-notes", "orange", "Singing and making", "Music, art, building and cooking up ideas together."),
-        ]),
-        dict(type="prose", band=True, h="Book your holiday days early", html=
-            "<p>Because Giggles is a small centre, school holiday places are limited. The easiest way to lock in your days is to call us on <a href='tel:+61265552522'>(02) 6555 2522</a> a few weeks before the holidays start.</p>"
-            "<p>New to Giggles? <a href='/book-a-tour/'>Book a quick tour</a> first so your child can see the space and meet the educators before their first holiday day.</p>"),
-        related("before-and-after-school-care", "fees-and-child-care-subsidy", "book-a-tour"),
-        CTA,
-     ]),
-
-# ---------------------------------------------------------------- the centre
 dict(slug="about", nav="About us", priority="0.8", img="home-corner", pos="50% 60%",
      blurb="Who we are and why we kept Giggles small.",
      title="About Giggles Early Learning Centre | Forster NSW",
@@ -273,7 +220,7 @@ dict(slug="about", nav="About us", priority="0.8", img="home-corner", pos="50% 6
      h1="A small centre with a big backyard",
      lede="Giggles Early Learning Centre is a family-friendly childcare centre at 9 Karlowan Place, Forster, with room for 29 children a day.",
      blocks=[
-        dict(type="answer", text="Giggles Early Learning Centre is an approved long day care service in Forster, NSW (service approval SE-00007339). It cares for up to 29 children a day, Monday to Friday from 7am to 6pm, and offers long day care, a preschool program, before and after school care and vacation care."),
+        dict(type="answer", text="Giggles Early Learning Centre is an approved long day care service in Forster, NSW (service approval SE-00007339). It cares for up to 29 children a day, Monday to Friday from 7am to 6pm, and offers long day care and a preschool program."),
         dict(type="split", img="nature-table", h="Why we kept it small", html=
             "<p>Big centres have their place. We wanted something different for Forster families: a centre where the educators know every child, every parent and every little quirk.</p>"
             "<p>In our words: <strong>our spaces are shaped around children's needs.</strong> Each area is set up with intention, from the nature table with its bugs and picture books to the sensory tub full of mini diggers.</p>"
@@ -506,7 +453,7 @@ dict(slug="faq", nav="FAQ", priority="0.7",
             ("Where is Giggles Early Learning Centre?", "9 Karlowan Place, Forster NSW 2428, near Forster Shopping Village."),
             ("What are your opening hours?", "Monday to Friday, 7am to 6pm."),
             ("How many children attend each day?", "Giggles is approved for 29 places a day, which keeps it small and homely."),
-            ("What types of care do you offer?", "Long day care, a preschool program, before and after school care and vacation care."),
+            ("What types of care do you offer?", "Long day care and a preschool program, Monday to Friday from 7am to 6pm."),
             ("Is Giggles an approved service?", "Yes. Giggles is approved under the National Quality Framework, service approval SE-00007339. You can find us on the <a href='https://www.acecqa.gov.au/resources/national-registers/services/giggles-early-learning-centre-0' target='_blank' rel='noopener'>national register</a>."),
         ]),
         dict(type="faq", h="Fees and the subsidy", band=True, items=[
@@ -531,7 +478,7 @@ dict(slug="childcare-forster", nav="Childcare in Forster", priority="0.8", img="
      h1="Childcare in Forster, close to everything",
      lede="Giggles is a small, homely early learning centre in Forster, near Forster Shopping Village. Easy for drop-off on the way to work.",
      blocks=[
-        dict(type="answer", text="Giggles Early Learning Centre offers childcare in Forster NSW at 9 Karlowan Place, near Forster Shopping Village. It has 29 places, opens 7am to 6pm on weekdays and offers long day care, a preschool program, before and after school care and vacation care. Families can book a free tour online."),
+        dict(type="answer", text="Giggles Early Learning Centre offers childcare in Forster NSW at 9 Karlowan Place, near Forster Shopping Village. It has 29 places, opens 7am to 6pm on weekdays and offers long day care and a preschool program. Families can book a free tour online."),
         dict(type="split", img="yard-wide", h="Why Forster families choose Giggles", html=
             "<p>Forster has a few childcare options. Giggles is the small one, and that is exactly why families pick it. With 29 places, your child is known and noticed, and you know who is looking after them.</p>"
             "<p>Our location near Forster Shopping Village makes drop-off easy for families living in Forster, Forster Keys and nearby, and for parents working in town.</p>"
@@ -543,7 +490,7 @@ dict(slug="childcare-forster", nav="Childcare in Forster", priority="0.8", img="
             ("cookie", "lime", "Included", "Morning tea, afternoon tea and nappies."),
         ]),
         dict(type="visit"),
-        related("long-day-care", "preschool-program", "before-and-after-school-care", h="Care for Forster families"),
+        related("long-day-care", "preschool-program", "our-centre", h="Care for Forster families"),
         CTA,
      ]),
 
@@ -554,12 +501,12 @@ dict(slug="childcare-tuncurry", nav="Childcare near Tuncurry", priority="0.7", i
      h1="Childcare for Tuncurry families, just over the bridge",
      lede="Live in Tuncurry? Giggles is a short trip across the bridge in Forster, with care from 7am to 6pm on weekdays.",
      blocks=[
-        dict(type="answer", text="Giggles Early Learning Centre is in Forster at 9 Karlowan Place, a short drive over the bridge from Tuncurry. It is a small centre with 29 places, open 7am to 6pm on weekdays, offering long day care, a preschool program, before and after school care and vacation care, with snacks and nappies included."),
+        dict(type="answer", text="Giggles Early Learning Centre is in Forster at 9 Karlowan Place, a short drive over the bridge from Tuncurry. It is a small centre with 29 places, open 7am to 6pm on weekdays, offering long day care and a preschool program, with snacks and nappies included."),
         dict(type="split", img="sensory-tub", h="Worth the trip over the bridge", html=
             "<p>Plenty of Tuncurry families work in Forster or pass through it every day. Giggles fits neatly into that drive, with drop-off from 7am and pick-up until 6pm.</p>"
             "<p>What makes it worth it is the size. With only 29 places, your child gets a calm, homely day with educators who know them well, plus a big shaded yard with a fort, three slides and a sandpit.</p>"),
         dict(type="visit", h="Getting here from Tuncurry"),
-        related("long-day-care", "before-and-after-school-care", "vacation-care", h="Care for Tuncurry families"),
+        related("long-day-care", "preschool-program", "a-day-at-giggles", h="Care for Tuncurry families"),
         CTA,
      ]),
 
