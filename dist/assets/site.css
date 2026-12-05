@@ -327,6 +327,8 @@ body.lock{overflow:hidden}
 .calcard-meta .i{color:var(--accent);width:18px;height:18px}
 .cal{position:relative;min-height:700px;padding:clamp(4px,1vw,12px)}
 .cal iframe{width:100%;border:0;min-height:680px;display:block;position:relative;z-index:1;background:transparent}
+/* GHL form_embed.js now hides the iframe (opacity 0, off-screen) until a handshake that often never comes: keep it visible, let the script only set height */
+.cal iframe{opacity:1!important;visibility:visible!important;pointer-events:auto!important;position:relative!important;left:auto!important}
 .cal-wait{position:absolute;inset:16px;display:grid;place-items:center;align-content:center;gap:12px;color:var(--muted);font-weight:700;text-align:center;z-index:0}
 .cal-wait .pulse{width:54px;height:54px;border-radius:50%;background:var(--ground);display:grid;place-items:center;color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){.cal-wait .pulse{animation:pulse 1.4s ease-in-out infinite}}
