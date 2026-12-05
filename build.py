@@ -153,7 +153,7 @@ def b_book(b=None):
     proof = (f'<div class="book-proof">{STARS}<p>&ldquo;{r["text"].split(". ")[0]}.&rdquo; <span>{r["name"]}, Google review</span></p></div>')
     return f'''
 <section class="sec{" book-top" if top else ""}" id="book"><div class="wrap">
-  <div class="book-head"><{tag}>{h}</{tag}><p class="lede">{p}</p>{proof}</div>
+  <div class="book-head"><{tag}>{h}</{tag}><p class="lede">{p}</p></div>
   <div class="book-cal">{cal_box("page" if top else "sec", b.get("eager", False))}</div>
   <div class="book-more"><ul class="ticks">{li}</ul>
     <div class="book-call"><span class="fi c-purple">{icon("phone")}</span><div><small>Rather talk to someone?</small><a href="tel:{BIZ["tel"]}" data-loc="book-section">{BIZ["phone"]}</a></div></div>
