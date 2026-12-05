@@ -95,19 +95,51 @@ def b_cta(b=None):
   </div>
 </div></section>'''
 
+AGES = ["Under 1", "1 year", "2 years", "3 years", "4 years", "5 years"]
 def cal_box(loc, eager=False):
-    """The GHL booking calendar, inside a card in the site's style. Loaded when close to view."""
-    return f'''<div class="calcard">
-  <div class="calcard-top">
-    <p class="calcard-title">Free centre visit</p>
-    <ul class="calcard-meta"><li>{icon("clock")}30 minutes</li><li>{icon("map-pin")}9 Karlowan Place, Forster</li><li>{icon("smiley")}Bring your little one</li><li>{icon("seal-check")}No obligation</li></ul>
+    """Our own booking front end. Times come live from the GHL calendar; bookings go to GHL via /api/book (token stays on the server)."""
+    ages = "".join(f"<option>{a}</option>" for a in AGES)
+    u = f"bk-{loc}"
+    return f'''<div class="bk" data-booker data-cal-id="{CAL_ID}" data-loc="{loc}"{' data-eager' if eager else ''}>
+  <aside class="bk-side">
+    <p class="bk-org">Giggles Early Learning Centre</p>
+    <p class="bk-title" id="{u}-h">Free centre visit</p>
+    <ul class="bk-meta"><li>{icon("clock")}30 minutes</li><li>{icon("map-pin")}9 Karlowan Place, Forster</li><li>{icon("smiley")}Bring your little one</li></ul>
+    <p class="bk-desc">Meet the educators, see the rooms and the yard, and ask about available days. No obligation.</p>
+  </aside>
+  <div class="bk-main">
+    <div class="bk-step" data-step="1">
+      <p class="bk-label" id="{u}-d">1. Pick a day</p>
+      <div class="bk-days" role="group" aria-labelledby="{u}-d"><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span></div>
+      <p class="bk-label" id="{u}-t">2. Pick a time</p>
+      <div class="bk-times" role="group" aria-labelledby="{u}-t" aria-live="polite"><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span><span class="bk-skel"></span></div>
+    </div>
+    <form class="bk-step" data-step="2" hidden novalidate>
+      <div class="bk-picked"><span class="bk-pick-ic">{icon("calendar-check")}</span><b></b><button type="button" class="bk-back">Change</button></div>
+      <div class="bk-fields">
+        <label class="bk-f"><span>Your name</span><input name="name" autocomplete="name" required enterkeyhint="next"><em class="bk-err"></em></label>
+        <label class="bk-f"><span>Mobile</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0412 345 678" required enterkeyhint="next"><em class="bk-err"></em></label>
+        <label class="bk-f"><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" required enterkeyhint="next"><em class="bk-err"></em></label>
+        <label class="bk-f"><span>Child's age <i>(optional)</i></span><select name="age"><option value="">Select</option>{ages}</select></label>
+      </div>
+      <input class="bk-hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn bk-submit" type="submit"><span>Book my free visit</span>{icon("arrow-right")}</button>
+      <p class="bk-fine">No obligation. We only use your details to arrange your visit. <a href="/privacy-policy/">Privacy</a></p>
+    </form>
+    <div class="bk-step bk-oops" data-step="err" hidden role="alert">
+      <p class="bk-oops-h">We couldn't load the booking times.</p>
+      <p>Call us and we'll find a time together, or use our backup calendar.</p>
+      <div class="btns">{btn_call("booker-fallback", "", "Call " + BIZ["phone"])}<a class="btn btn-ghost" href="{CAL}" target="_blank" rel="noopener" data-loc="booker-fallback">Backup calendar</a></div>
+    </div>
   </div>
-  <div class="cal" data-cal="{CAL}" data-cal-id="{CAL_ID}_{loc}"{' data-eager' if eager else ''}>
-    <div class="cal-wait" aria-hidden="true"><span class="pulse">{icon("calendar-check")}</span>Loading available visit times</div>
-    <noscript><p class="cal-fallback">Our booking calendar needs JavaScript. <a href="{CAL}">Open the calendar</a> or call <a href="tel:{BIZ["tel"]}">{BIZ["phone"]}</a>.</p></noscript>
-  </div>
-</div>
-<p class="cal-fallback">Calendar not showing? <a href="{CAL}" target="_blank" rel="noopener">Open it in a new tab</a> or call <a href="tel:{BIZ["tel"]}" data-loc="cal-fallback">{BIZ["phone"]}</a>.</p>'''
+  <noscript><p class="bk-noscript">Booking needs JavaScript. <a href="{CAL}">Open our booking calendar</a> or call <a href="tel:{BIZ["tel"]}">{BIZ["phone"]}</a>.</p></noscript>
+</div>'''
+
+def bk_modal():
+    """The same booker in a pop-up overlay. Every 'Book' button opens it; without JS the link still goes to /book-a-tour/."""
+    return f'''<dialog class="bk-modal" id="bk-modal" aria-labelledby="bk-overlay-h">
+  <div class="bk-modal-in"><button type="button" class="bk-x" aria-label="Close booking">{icon("x")}</button>{cal_box("overlay")}</div>
+</dialog>'''
 
 def b_book(b=None):
     b = b or {}
@@ -374,7 +406,8 @@ def footer(home=False):
   <div class="ftr-low"><p>&copy; {datetime.date.today().year} Giggles Early Learning Centre. Approved service {BIZ["approval"]} under the National Quality Framework.</p>
     <p><a href="/privacy-policy/">Privacy policy</a> &nbsp; <a href="{BIZ["facebook"]}" target="_blank" rel="noopener">Facebook</a></p></div>
 </div></footer>
-<div class="mbar" aria-label="Quick actions">{btn_call("sticky-bar", "btn-ghost", "Call")}{btn_book("sticky-bar", "", "Book a free visit")}</div>'''
+<div class="mbar" aria-label="Quick actions">{btn_call("sticky-bar", "btn-ghost", "Call")}{btn_book("sticky-bar", "", "Book a free visit")}</div>
+{bk_modal()}'''
 
 # ---------------------------------------------------------------- schema
 def org():
@@ -489,6 +522,7 @@ def build():
         shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
     # assets
     shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(DIST, "assets"), ignore=shutil.ignore_patterns("icons", "*.png") if False else shutil.ignore_patterns("icons"))
+    shutil.copytree(os.path.join(ROOT, "api"), os.path.join(DIST, "api"))
     for f in ("site.css", "site.js"):
         shutil.copy(os.path.join(ROOT, "src", f), os.path.join(DIST, "assets", f))
     import hashlib
