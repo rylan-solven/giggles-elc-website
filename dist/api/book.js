@@ -67,7 +67,7 @@ module.exports = async function handler(req, res) {
     source: clean(attr.utm_source ? `Website (${attr.utm_source}${attr.utm_campaign ? ' / ' + attr.utm_campaign : ''})` : 'Website booking', 100), tags,
   }, '2021-07-28');
   const contactId = c.j?.contact?.id;
-  if (!c.ok || !contactId) return send(502, { ok: false, error: 'contact' });
+  if (!c.ok || !contactId) { console.error('GHL contact failed', c.status, JSON.stringify(c.j).slice(0, 300)); return send(502, { ok: false, error: 'contact' }); }
 
   // 2. appointment (GHL rejects it if the slot is no longer free)
   const a = await ghl('/calendars/events/appointments', {
@@ -76,6 +76,7 @@ module.exports = async function handler(req, res) {
   }, '2021-04-15');
   if (!a.ok) {
     const msg = JSON.stringify(a.j || {});
+    console.error('GHL appointment failed', a.status, msg.slice(0, 300));
     return send(/slot|availab|booked|conflict/i.test(msg) ? 409 : 502, { ok: false, error: 'appointment' });
   }
 
