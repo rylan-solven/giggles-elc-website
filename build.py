@@ -350,7 +350,7 @@ def header(slug):
   <div class="sheet-top"><img src="/assets/logo/giggles-logo-360.webp" width="360" height="{BIZ["logo_h360"]}" alt="Giggles Early Learning Centre"><button class="menu-btn menu-close" type="button" aria-label="Close menu" style="display:grid">{icon("x")}</button></div>
   <nav aria-label="Mobile">
     <a href="/">Home</a><a href="/long-day-care/">Our care</a><div class="sub">{sub}</div>
-    <a href="/our-centre/">Our centre</a><a href="/a-day-at-giggles/">A day at Giggles</a><a href="/fees-and-child-care-subsidy/">Fees &amp; Child Care Subsidy</a>
+    <a href="/school-readiness/">School readiness</a><a href="/our-centre/">Our centre</a><a href="/a-day-at-giggles/">A day at Giggles</a><a href="/fees-and-child-care-subsidy/">Fees &amp; Child Care Subsidy</a>
     <a href="/enrolment/">Enrolment</a><a href="/about/">About us</a><a href="/faq/">FAQ</a><a href="/contact/">Contact</a>
   </nav>
   <div class="sheet-foot">{btn_call("menu", "btn-ghost", "Call us")}{btn_book("menu", "", "Book a tour")}</div>
@@ -366,7 +366,7 @@ def footer(home=False):
       <p class="ftr-areas">Childcare for families in {", ".join(BIZ["areas"])} and the Great Lakes.</p>
       <div class="ftr-cta">{btn_book("footer", "btn-sm", "Book a free visit")}</div>
     </div>
-    <div><h2>Our care</h2><ul>{col([("long-day-care","Long day care"),("preschool-program","Preschool program"),("a-day-at-giggles","A day at Giggles"),("whats-included","What's included")])}</ul></div>
+    <div><h2>Our care</h2><ul>{col([("long-day-care","Long day care"),("preschool-program","Preschool program"),("school-readiness","School readiness"),("long-day-care-vs-preschool","Long day care vs preschool"),("a-day-at-giggles","A day at Giggles"),("whats-included","What's included")])}</ul></div>
     <div><h2>For parents</h2><ul>{col([("fees-and-child-care-subsidy","Fees and CCS"),("enrolment","How to enrol"),("starting-childcare","Starting childcare"),("choosing-a-childcare-centre","Choosing a centre"),("faq","FAQ"),("gallery","Photo gallery")])}</ul></div>
     <div><h2>Giggles</h2><ul>{col([("about","About us"),("our-centre","Our centre"),("book-a-tour","Book a tour"),("contact","Contact"),("childcare-forster","Childcare in Forster"),("childcare-tuncurry","Childcare near Tuncurry")])}</ul></div>
   </div>
@@ -456,7 +456,7 @@ def render(p, body, home=False):
 <link rel="canonical" href="{url}">
 <meta name="theme-color" content="#f1ebe1">
 <meta name="geo.region" content="AU-NSW"><meta name="geo.placename" content="Forster"><meta name="geo.position" content="{GEO[0]};{GEO[1]}"><meta name="ICBM" content="{GEO[0]}, {GEO[1]}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="{BIZ["name"]}"><meta property="og:locale" content="en_AU">
+<meta property="og:type" content="{"article" if p.get("article") else "website"}"><meta property="og:site_name" content="{BIZ["name"]}"><meta property="og:locale" content="en_AU">
 <meta property="og:title" content="{esc(p.get("og_title", p["title"]))}"><meta property="og:description" content="{esc(p["desc"])}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{og_img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The wooden fort with green and blue slides in the Giggles yard">

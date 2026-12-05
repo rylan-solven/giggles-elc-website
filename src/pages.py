@@ -180,7 +180,7 @@ dict(slug="long-day-care", nav="Long day care", priority="0.9", service="Long da
             ("Can I see the centre first?", "Of course. <a href='/book-a-tour/'>Book a free tour</a> and bring your child along."),
         ]),
         QUOTE,
-        related("preschool-program", "a-day-at-giggles", "whats-included", h="More about care at Giggles"),
+        related("preschool-program", "long-day-care-vs-preschool", "whats-included", h="More about care at Giggles"),
         CTA,
      ]),
 
@@ -207,9 +207,89 @@ dict(slug="preschool-program", nav="Preschool program", priority="0.9", service=
         dict(type="faq", items=[
             ("What age is the preschool program for?", "It is for children in the year or two before they start school. Talk to us about your child's age and we will explain where they fit."),
             ("Is the preschool program extra on top of long day care?", "The program is part of the day for preschool-aged children at Giggles. Call us on (02) 6555 2522 to talk through fees for your days."),
-            ("How do I know if my child is ready for school?", "Educators can share what they are seeing in your child's play, friendships and independence. Our <a href='/starting-childcare/'>starting childcare guide</a> also has tips for big transitions."),
+            ("How do I know if my child is ready for school?", "Educators can share what they are seeing in your child's play, friendships and independence. Our <a href='/school-readiness/'>school readiness guide</a> covers the NSW starting age and the skills that matter most."),
         ]),
-        related("long-day-care", "a-day-at-giggles", "fees-and-child-care-subsidy"),
+        related("school-readiness", "long-day-care-vs-preschool", "long-day-care"),
+        CTA,
+     ]),
+
+# ---------------------------------------------------------------- service guides (SEO cluster for the 2 services)
+dict(slug="school-readiness", nav="School readiness", priority="0.8", article=True, img="reading-tent",
+     blurb="Is your child ready for Kindergarten? A NSW guide.",
+     title="Is My Child Ready for School? NSW Guide | Giggles Forster",
+     desc="When can my child start Kindergarten in NSW, and are they ready? A clear school readiness guide for Forster parents, with the skills that matter most.",
+     h1="Is my child ready for big school?",
+     lede="A simple guide for Forster and Great Lakes parents: when your child can start Kindergarten in NSW, and the skills that really help on day one.",
+     blocks=[
+        dict(type="answer", text="In NSW, a child can start Kindergarten at the start of the school year if they turn 5 on or before 31 July that year, and every child must be enrolled in school by their 6th birthday. School readiness is less about reading and writing and more about independence, friendships, managing feelings and following simple routines. A play-based preschool program builds these skills in the year or two before school."),
+        dict(type="table", h="When can my child start Kindergarten in NSW?", intro="<p>Use your child's birthday to see which school year they can start. Families with a birthday between January and July often weigh up whether to start or wait a year.</p>",
+             head=["Your child's birthday", "Can start Kindergarten", "Must be at school by"],
+             rows=[["1 January to 31 July", "The year they turn 5 (or the next year)", "Their 6th birthday"],
+                   ["1 August to 31 December", "The year after they turn 5", "Their 6th birthday"]],
+             note="Source: <a href='https://education.nsw.gov.au/early-childhood-education/information-for-parents-and-carers/starting-kindergarten/starting-kindergarten-FAQs' target='_blank' rel='noopener'>NSW Department of Education, Starting Kindergarten FAQs</a>. Check with your school for enrolment dates."),
+        dict(type="features", band=True, h="The skills that matter most on day one", intro="Teachers rarely worry about whether a child can read. These are the things that make the first weeks of Kindergarten easier.", items=[
+            ("smiley", "orange", "Looking after themselves", "Going to the toilet alone, opening a lunchbox, putting on shoes and a hat, and knowing which bag is theirs."),
+            ("users-three", "purple", "Getting along with others", "Taking turns, sharing, joining a game and sorting out small disagreements with words."),
+            ("heart", "magenta", "Managing big feelings", "Saying goodbye to a parent, coping when things do not go their way and asking an adult for help."),
+            ("chat-circle-dots", "sky", "Listening and following routines", "Sitting for a short story, following two or three step instructions and moving between activities."),
+            ("book-open", "lime", "Loving stories and sounds", "Enjoying books, rhymes and songs, and noticing letters, especially the ones in their own name."),
+            ("paint-brush", "blue", "Strong little hands", "Holding a pencil, using scissors, threading and squeezing play dough, all ready for writing later."),
+        ]),
+        dict(type="split", img="sorting", rev=True, h="How the Giggles preschool program helps", html=
+            "<p>Our <a href='/preschool-program/'>preschool program</a> builds every one of these skills through play, inside long day care hours from 7am to 6pm. Colour sorting with tongs strengthens fingers for writing. Group games teach turn taking. Packing away teaches routines.</p>"
+            "<p>With only 29 places, educators notice where each child is at, and can share what they see with you. That is useful when you are deciding whether your child should start school this year or next.</p>"
+            "<p>Ask about NSW Government Start Strong fee relief for preschool-aged children in long day care when you visit, so we can tell you what applies to your family.</p>"),
+        dict(type="prose", h="Starting school or waiting a year?", html=
+            "<p>If your child's birthday falls between January and July, you can usually choose. There is no single right answer. Things families often think about:</p>"
+            "<ul><li><strong>Independence.</strong> Can they manage the toilet, their lunch and their belongings without much help?</li>"
+            "<li><strong>Social confidence.</strong> Do they join in with other children and cope with a busy room?</li>"
+            "<li><strong>Stamina.</strong> A school day is long. How do they handle a full day of activity now?</li>"
+            "<li><strong>Interest.</strong> Are they curious, asking questions and keen to learn new things?</li></ul>"
+            "<p>Talk with your child's educators. They see your child every day, in a group, and can give you an honest picture. You can also read the <a href='https://www.nsw.gov.au/life-events/schooling/starting-primary-school' target='_blank' rel='noopener'>NSW Government guide to starting primary school</a>.</p>"),
+        dict(type="faq", band=True, items=[
+            ("What age do children start Kindergarten in NSW?", "Children can start Kindergarten at the beginning of the school year if they turn 5 on or before 31 July that year. All children must be enrolled in school by their 6th birthday."),
+            ("Does my child need to read before starting school?", "No. Teachers do not expect children to read or write before Kindergarten. Independence, getting along with others and a love of stories and sounds matter far more."),
+            ("Is a preschool program in long day care as good as a standalone preschool?", "Both can prepare children well for school. A preschool program in long day care follows the same national Early Years Learning Framework, with the bonus of longer hours for working families. Our guide to <a href='/long-day-care-vs-preschool/'>long day care vs preschool</a> compares them."),
+            ("Can Giggles help me decide if my child is ready for school?", "Yes. Educators can share what they are seeing in your child's play, friendships and independence. <a href='/book-a-tour/'>Book a free visit</a> or call (02) 6555 2522 to talk it through."),
+        ]),
+        related("preschool-program", "long-day-care-vs-preschool", "starting-childcare", h="More for preschool families"),
+        CTA,
+     ]),
+
+dict(slug="long-day-care-vs-preschool", nav="Long day care vs preschool", priority="0.8", article=True, img="yard-wide",
+     blurb="The real differences, explained simply.",
+     title="Long Day Care vs Preschool in NSW Explained | Giggles",
+     desc="Long day care or preschool? Compare hours, ages, costs, Child Care Subsidy and Start Strong in NSW, and find the right fit for your family in Forster.",
+     h1="Long day care vs preschool: what's the difference?",
+     lede="Both are great for children. The real differences are hours, ages, weeks of the year and how fees and subsidies work. Here is a plain English comparison for NSW families.",
+     blocks=[
+        dict(type="answer", text="In NSW, long day care is open most of the year for long hours, usually around 7am to 6pm, and cares for children from babies to school age, with fees reduced by the Child Care Subsidy. A standalone community preschool usually runs shorter days during school terms for children aged about 3 to 5, and is funded through the NSW Start Strong program. Many long day care centres, including Giggles in Forster, run a preschool program inside long day care hours, so children get school readiness and families get full-day care."),
+        dict(type="table", h="Long day care and preschool side by side", intro="<p>A general guide for NSW. Every service is a little different, so always check with the centre.</p>",
+             head=["", "Long day care", "Standalone preschool"],
+             rows=[["Hours", "Long days, usually around 7am to 6pm", "Shorter days, often around school hours"],
+                   ["Weeks of the year", "Open most of the year, including school holidays", "Usually school terms only"],
+                   ["Ages", "From babies through to school age", "Usually about 3 to 5 years"],
+                   ["Help with fees", "Child Care Subsidy, plus Start Strong fee relief for eligible preschool-aged children", "Start Strong funding paid to the preschool"],
+                   ["Learning framework", "Early Years Learning Framework", "Early Years Learning Framework"],
+                   ["Best for", "Working families who need full days", "Families who can do school hours and terms"]],
+             note="Sources: <a href='https://www.servicesaustralia.gov.au/child-care-subsidy' target='_blank' rel='noopener'>Services Australia, Child Care Subsidy</a> and <a href='https://education.nsw.gov.au/early-childhood-education/operating-an-early-childhood-education-service/grants-and-funded-programs/start-strong-funding/start-strong-for-long-day-care' target='_blank' rel='noopener'>NSW Department of Education, Start Strong for Long Day Care</a>."),
+        dict(type="split", band=True, img="nature-table", h="At Giggles, you do not have to choose", html=
+            "<p>Giggles is a small <a href='/long-day-care/'>long day care</a> centre in Forster with a <a href='/preschool-program/'>preschool program</a> built in. Preschool-aged children get a play-based school readiness program, and you get care from 7am to 6pm, Monday to Friday.</p>"
+            "<p>That means no rushing out of work at 3pm, no juggling a second service for the afternoons, and one familiar place for your child from their first day of care until big school.</p>"
+            "<p>With only 29 places, your child is known by name, and so are you.</p>"),
+        dict(type="features", h="Questions to help you decide", items=[
+            ("clock", "purple", "What hours do you need?", "If you work full days or need care in school holidays, long day care usually fits best."),
+            ("calendar-check", "orange", "How old is your child?", "Younger than 3? Long day care. In the years before school? Either can work."),
+            ("cardholder", "lime", "What will you actually pay?", "Ask each service for a quote after the Child Care Subsidy or Start Strong. Our <a href='/fees-and-child-care-subsidy/'>fees and CCS page</a> explains how subsidies work."),
+            ("heart", "magenta", "Where will your child feel at home?", "Visit both. Watch how educators talk to children and trust how the place feels."),
+        ]),
+        dict(type="faq", band=True, items=[
+            ("Is preschool the same as long day care?", "Not quite. Long day care offers long hours for most of the year and cares for babies to school age. A standalone preschool usually runs shorter days in school terms for children aged about 3 to 5. Many long day care centres also run a preschool program."),
+            ("Can I get the Child Care Subsidy for preschool?", "The Child Care Subsidy applies to approved long day care, including a preschool program run in long day care. Standalone community preschools are usually funded through the NSW Start Strong program instead."),
+            ("Does a preschool program in long day care prepare children for school?", "Yes. It follows the same national Early Years Learning Framework and focuses on the skills children need for Kindergarten. Read our <a href='/school-readiness/'>school readiness guide</a> for what matters most."),
+            ("Does Giggles offer long day care and preschool?", "Yes. Giggles in Forster offers long day care from 7am to 6pm and a preschool program for children in the years before school, all under one roof. <a href='/book-a-tour/'>Book a free visit</a> to see both."),
+        ]),
+        related("long-day-care", "preschool-program", "school-readiness", h="Explore care at Giggles"),
         CTA,
      ]),
 
